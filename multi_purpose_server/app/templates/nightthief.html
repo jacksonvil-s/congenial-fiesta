@@ -1,0 +1,135 @@
+{% block head %}
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    background: none;
+}
+/* Modern gradient background with subtle animation */
+.page-container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a1a2a 0%, #112f4a 100%);
+    position: relative;
+    padding: 60px 20px;
+    color: #d0d8e8;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    margin: 0;
+    border: none;
+}
+
+/* Subtle animated particles overlay */
+.page-container::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+        radial-gradient(circle at 20% 25%, rgba(255,255,255,0.03) 0%, transparent 40%),
+        radial-gradient(circle at 80% 75%, rgba(255,255,255,0.02) 0%, transparent 50%);
+    animation: pulse 20s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 0.3;
+    }
+    50% {
+        opacity: 0.6;
+    }
+}
+
+.container {
+    max-width: 960px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    padding: 0 16px;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 30px 28px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-return {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 10px 18px;
+    font-weight: 600;
+    font-size: 1rem;
+    border-radius: 8px;
+    background: transparent;
+    color: #a8c0ff;
+    border: 2px solid #a8c0ff;
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.btn-return:hover,
+.btn-return:focus {
+    background-color: #a8c0ff;
+    color: #0a1a2a;
+    outline: none;
+}
+
+h1 {
+    font-weight: 700;
+    font-size: 2.4rem;
+    margin-bottom: 12px;
+    color: #cbd6f7;
+}
+
+.muted {
+    color: rgba(203, 214, 247, 0.6);
+    font-size: 1rem;
+    line-height: 1.4;
+    margin-bottom: 20px;
+}
+
+.scratch-frame {
+    width: 100%;
+    height: 640px;
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    background: #000;
+    overflow: hidden;
+}
+
+@media (max-width: 768px) {
+    .scratch-frame {
+        height: 420px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="container">
+        <a href="{{ url_for('index') }}" class="btn-return" aria-label="Return to home">← Return to home</a>
+
+        <div class="card" role="main">
+            <h1>Night Thief</h1>
+            <p class="muted">Preview the Scratch prototype below. If it does not load, open it on the Scratch site.</p>
+
+            <iframe
+                src="https://scratch.mit.edu/projects/{{ scratch_id | default('PROJECT_ID') }}/embed"
+                allowfullscreen
+                class="scratch-frame"
+                title="Night Thief - Scratch project"></iframe>
+
+            <p class="muted">Open in Scratch:
+                <a href="https://scratch.mit.edu/projects/{{ scratch_id | default('PROJECT_ID') }}" target="_blank" rel="noopener">
+                    https://scratch.mit.edu/projects/{{ scratch_id | default('PROJECT_ID') }}
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

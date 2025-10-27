@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Games</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem 4rem;
+        }
+        .floating-shape {
+            position: fixed;
+            border-radius: 50%;
+            opacity: 0.15;
+            animation: float 6s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .shape1 {
+            width: 120px;
+            height: 120px;
+            background: #ff6f91;
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+        .shape2 {
+            width: 180px;
+            height: 180px;
+            background: #845ec2;
+            top: 70%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+        .shape3 {
+            width: 100px;
+            height: 100px;
+            background: #ff9671;
+            top: 50%;
+            left: 50%;
+            animation-delay: 4s;
+        }
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+            }
+            50% {
+                transform: translateY(-20px) translateX(10px);
+            }
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.3rem;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            z-index: 1;
+        }
+        p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            text-shadow: 0 1px 6px rgba(0,0,0,0.3);
+            z-index: 1;
+        }
+        .games-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 900px;
+            z-index: 1;
+        }
+        .game-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.8rem 1.5rem;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            cursor: pointer;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            gap: 0.75rem;
+        }
+        .game-card svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.35);
+            animation: bounce 0.6s;
+            text-decoration: none;
+            color: #fff;
+        }
+        .game-card:active {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(-10px) scale(1.05);
+            }
+            50% {
+                transform: translateY(-15px) scale(1.1);
+            }
+        }
+        .return-home {
+            margin-top: 3rem;
+            background: #ffffff33;
+            border: 2px solid #fff;
+            border-radius: 30px;
+            padding: 0.75rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            text-decoration: none;
+            align-self: center;
+            box-shadow: 0 4px 15px rgba(255,255,255,0.3);
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .return-home svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+        .return-home:hover {
+            background-color: #fff;
+            color: #764ba2;
+            box-shadow: 0 6px 20px rgba(255,255,255,0.6);
+            text-decoration: none;
+        }
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem;
+            }
+            p {
+                font-size: 1rem;
+            }
+            .game-card {
+                font-size: 1rem;
+                padding: 1.3rem 1rem;
+            }
+            .return-home {
+                padding: 0.6rem 2rem;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shape shape1"></div>
+    <div class="floating-shape shape2"></div>
+    <div class="floating-shape shape3"></div>
+
+    <h1>🎮 Welcome to the Games Page!</h1>
+    <p>Pick a game below:</p>
+
+    <div class="games-container">
+        <a href="{{ url_for('games.flappybird') }}" class="game-card" role="button" tabindex="0" aria-label="Play Flappy Bird">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.59 5.58L20 12l-8-8-8 8z"/></svg>
+            Flappy Bird
+        </a>
+        <a href="{{ url_for('games.nightthief') }}" class="game-card" role="button" tabindex="0" aria-label="Play Night Thief">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2L2 7v13h20V7l-10-5zM7 20H5v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></svg>
+            Night Thief (via Scratch)
+        </a>
+        <a href="{{ url_for('games.violinwithfrank') }}" class="game-card" role="button" tabindex="0" aria-label="Play Violin with Frank">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2L2 7v13h20V7l-10-5zM7 20H5v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></svg>
+            Violin with Frank (via Scratch)
+        </a>
+        <a href="{{ url_for('games.paperminecraft') }}" class="game-card" role="button" tabindex="0" aria-label="Play Paper Minecraft">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2L2 7v13h20V7l-10-5zM7 20H5v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></svg>
+            Paper Minecraft (via Scratch)
+        </a>
+        <!-- add more game cards here -->
+    </div>
+
+    <a href="{{ url_for('index') }}" class="return-home" role="button" aria-label="Return Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 19l-7-7 7-7v4h8v6h-8v4z"/></svg>
+        Return Home
+    </a>
+
+    {% include 'footer.html' %}
+</body>
+</html>

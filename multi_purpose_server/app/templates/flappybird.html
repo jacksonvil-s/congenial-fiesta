@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flappy Bird</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
+
+        /* Animated Gradient Background */
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Poppins', Arial, sans-serif;
+            background: linear-gradient(270deg, #00C9FF, #92FE9D, #7DE2FC);
+            background-size: 800% 800%;
+            animation: gradientBG 20s ease infinite;
+            overflow: hidden;
+            color: #EAF6FF;
+            text-align: center;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes gradientBG {
+            0% {background-position: 0% 50%;}
+            50% {background-position: 100% 50%;}
+            100% {background-position: 0% 50%;}
+        }
+
+        /* Floating shapes */
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            filter: blur(8px);
+        }
+        .shape1 {
+            width: 100px;
+            height: 100px;
+            background: rgba(0, 201, 255, 0.4);
+            top: 10%;
+            left: 15%;
+            animation-name: float1;
+            animation-duration: 25s;
+        }
+        .shape2 {
+            width: 80px;
+            height: 80px;
+            background: rgba(146, 254, 157, 0.35);
+            top: 70%;
+            left: 80%;
+            animation-name: float2;
+            animation-duration: 20s;
+        }
+        .shape3 {
+            width: 120px;
+            height: 120px;
+            background: rgba(125, 226, 252, 0.3);
+            top: 40%;
+            left: 50%;
+            animation-name: float3;
+            animation-duration: 30s;
+        }
+
+        @keyframes float1 {
+            0% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-30px) translateX(20px); }
+            100% { transform: translateY(0) translateX(0); }
+        }
+        @keyframes float2 {
+            0% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(25px) translateX(-15px); }
+            100% { transform: translateY(0) translateX(0); }
+        }
+        @keyframes float3 {
+            0% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-20px) translateX(-25px); }
+            100% { transform: translateY(0) translateX(0); }
+        }
+
+        /* Title with glowing/pulsing effect */
+        h1 {
+            font-weight: 700;
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #EAF6FF;
+            text-shadow:
+                0 0 8px #EAF6FF,
+                0 0 16px #B3E5FC,
+                0 0 24px #81D4FA,
+                0 0 40px #4FC3F7;
+            animation: pulseGlow 3s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                text-shadow:
+                    0 0 8px #EAF6FF,
+                    0 0 16px #B3E5FC,
+                    0 0 24px #81D4FA,
+                    0 0 40px #4FC3F7;
+            }
+            50% {
+                text-shadow:
+                    0 0 12px #EAF6FF,
+                    0 0 24px #B3E5FC,
+                    0 0 36px #81D4FA,
+                    0 0 50px #4FC3F7;
+            }
+        }
+
+        /* Score with subtle glow */
+        #score {
+            font-size: 28px;
+            margin-top: 12px;
+            color: #EAF6FF;
+            text-shadow:
+                0 0 6px #EAF6FF,
+                0 0 12px #B3E5FC;
+            animation: pulseGlow 3s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        /* Game canvas styling */
+        #gameCanvas {
+            background: #70C5CE;
+            display: block;
+            margin: 20px auto;
+            border-radius: 12px;
+            border: 2px solid #FFFFFF;
+            box-shadow:
+                0 4px 15px rgba(0, 0, 0, 0.25);
+            max-width: 100%;
+            position: relative;
+            z-index: 2;
+            width: 480px;
+            height: 640px;
+        }
+
+        /* Buttons with frosted glass style, bounce, and hover effects */
+        button {
+            background: linear-gradient(45deg, #00B4DB, #0083B0);
+            border: none;
+            color: #EAF6FF;
+            padding: 12px 26px;
+            margin: 10px 8px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow:
+                0 5px 15px rgba(0, 132, 176, 0.6);
+            backdrop-filter: blur(8px);
+            transition: background 0.3s ease, transform 0.3s ease;
+            animation: bounce 2s infinite;
+            user-select: none;
+            z-index: 3;
+        }
+        button:hover {
+            background: linear-gradient(45deg, #0083B0, #00B4DB);
+            transform: translateY(-4px);
+            box-shadow:
+                0 8px 25px rgba(0, 132, 176, 0.9);
+        }
+        button:active {
+            transform: translateY(0);
+            box-shadow:
+                0 4px 10px rgba(0, 132, 176, 0.5);
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* Anchor styling so the link button inherits styles */
+        a {
+            text-decoration: none;
+            display: inline-block;
+            z-index: 3;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shape shape1"></div>
+    <div class="floating-shape shape2"></div>
+    <div class="floating-shape shape3"></div>
+
+    <h1>Flappy Bird</h1>
+    <canvas id="gameCanvas" width="480" height="640"></canvas>
+    <div>
+        <button id="startBtn">Start Game</button>
+        <a href="{{ url_for('index') }}"><button>Return Home</button></a>
+    </div>
+    <div id="score">Score: 0</div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const bird = {
+            x: 60,
+            y: 150,
+            width: 34,
+            height: 24,
+            gravity: 1,
+            lift: -10,
+            velocity: 0
+        };
+
+        const pipeWidth = 52;
+        const pipeGap = 150;
+        const pipeSpeed = 7;
+        let pipes = [];
+        let frameCount = 0;
+        let score = 0;
+        let gameOver = false;
+        let gameStarted = false;
+
+        // Skyline variables
+        const skylineSpeed = 1.2; // slower than pipeSpeed for parallax
+        const skylineColors = ['#1B3B5F', '#2C5777'];
+        const skylineBuildings = [];
+        const skylineBaseY = canvas.height - 100; // base of buildings
+        const minBuildingWidth = 30;
+        const maxBuildingWidth = 60;
+        const minBuildingHeight = 80;
+        const maxBuildingHeight = 220;
+
+        // Plane variables (easter egg)
+        const planeSpeed = 3; // slower than pipeSpeed for subtle effect
+        const planeCount = 5;
+        const planes = [];
+
+        // Initialize skyline buildings to fill canvas width plus extra for scrolling
+        function initSkyline() {
+            let x = 0;
+            while (x < canvas.width + maxBuildingWidth) {
+                const width = Math.floor(Math.random() * (maxBuildingWidth - minBuildingWidth + 1)) + minBuildingWidth;
+                const height = Math.floor(Math.random() * (maxBuildingHeight - minBuildingHeight + 1)) + minBuildingHeight;
+                const color = skylineColors[Math.floor(Math.random() * skylineColors.length)];
+                skylineBuildings.push({x, width, height, color});
+                x += width + Math.floor(Math.random() * 20 + 10); // spacing between buildings
+            }
+        }
+
+        function resetSkyline() {
+            skylineBuildings.length = 0;
+            initSkyline();
+        }
+
+        function drawSkyline() {
+            // Draw buildings (base rectangles)
+            skylineBuildings.forEach(building => {
+                ctx.fillStyle = building.color;
+                ctx.fillRect(building.x, skylineBaseY - building.height, building.width, building.height);
+            });
+
+            // Draw metro/bridge lines (behind pipes/bird)
+            // Connect some buildings with thin lines or arches
+            for (let i = 0; i < skylineBuildings.length - 1; i++) {
+                const b1 = skylineBuildings[i];
+                const b2 = skylineBuildings[i + 1];
+                // Only connect if buildings are close horizontally and similar in height
+                if (b2.x - (b1.x + b1.width) < 24 && Math.abs(b1.height - b2.height) < 40) {
+                    // Draw a thin horizontal line as metro/bridge
+                    const y = skylineBaseY - Math.min(b1.height, b2.height) + 18;
+                    ctx.save();
+                    ctx.strokeStyle = "#7DE2FC";
+                    ctx.globalAlpha = 0.33;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(b1.x + b1.width, y);
+                    ctx.lineTo(b2.x, y);
+                    ctx.stroke();
+                    ctx.restore();
+                    // Optionally, draw small arches below the line for bridge effect
+                    if (Math.abs(b1.height - b2.height) < 18 && b2.x - (b1.x + b1.width) > 10) {
+                        const archCount = Math.floor((b2.x - (b1.x + b1.width)) / 18);
+                        for (let k = 0; k < archCount; k++) {
+                            const archX = b1.x + b1.width + (k + 0.5) * ((b2.x - (b1.x + b1.width)) / archCount);
+                            ctx.save();
+                            ctx.strokeStyle = "#92FE9D";
+                            ctx.globalAlpha = 0.25;
+                            ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.arc(archX, y + 6, 6, Math.PI, 0, false);
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                    }
+                }
+            }
+
+            // Add subtle windows and rooftop details for each building
+            skylineBuildings.forEach(building => {
+                // Windows (vertical rectangles, subtle cyan/teal shades)
+                const windowColor = building.color === '#1B3B5F' ? 'rgba(125,226,252,0.18)' : 'rgba(146,254,157,0.14)';
+                const winW = 5, winH = 10, winGapX = 7, winGapY = 14;
+                const cols = Math.floor((building.width - 6) / (winW + winGapX));
+                const rows = Math.floor((building.height - 24) / (winH + winGapY));
+                for (let col = 0; col < cols; col++) {
+                    for (let row = 0; row < rows; row++) {
+                        // Randomly skip some windows for realism and perf
+                        if ((col + row) % 2 === 0 && Math.random() > 0.25) {
+                            const wx = building.x + 3 + col * (winW + winGapX);
+                            const wy = skylineBaseY - building.height + 12 + row * (winH + winGapY);
+                            ctx.save();
+                            ctx.fillStyle = windowColor;
+                            ctx.fillRect(wx, wy, winW, winH);
+                            ctx.restore();
+                        }
+                    }
+                }
+                // Rooftop details (antennas, domes, subtle ledges)
+                ctx.save();
+                ctx.globalAlpha = 0.18;
+                // Simple ledge
+                ctx.fillStyle = building.color === '#1B3B5F' ? '#7DE2FC' : '#00C9FF';
+                ctx.fillRect(building.x, skylineBaseY - building.height - 2, building.width, 3);
+                // Occasionally draw antenna or dome
+                if (Math.random() < 0.32) {
+                    const cx = building.x + building.width / 2;
+                    if (Math.random() < 0.5) {
+                        // Antenna
+                        ctx.strokeStyle = '#EAF6FF';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(cx, skylineBaseY - building.height - 2);
+                        ctx.lineTo(cx, skylineBaseY - building.height - 13 - Math.random() * 10);
+                        ctx.stroke();
+                        // Top dot
+                        ctx.beginPath();
+                        ctx.arc(cx, skylineBaseY - building.height - 14 - Math.random() * 8, 2, 0, Math.PI * 2);
+                        ctx.fillStyle = '#B3E5FC';
+                        ctx.globalAlpha = 0.25;
+                        ctx.fill();
+                    } else {
+                        // Dome
+                        ctx.beginPath();
+                        ctx.arc(cx, skylineBaseY - building.height - 1, building.width * 0.14, Math.PI, 0, false);
+                        ctx.fillStyle = '#B3E5FC';
+                        ctx.globalAlpha = 0.15;
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+            });
+        }
+
+        function updateSkyline() {
+            for (let i = 0; i < skylineBuildings.length; i++) {
+                skylineBuildings[i].x -= skylineSpeed;
+            }
+            // Remove buildings that have moved off screen (to left)
+            while (skylineBuildings.length && skylineBuildings[0].x + skylineBuildings[0].width < 0) {
+                skylineBuildings.shift();
+            }
+            // Add new buildings to the right to fill the gap
+            let lastBuilding = skylineBuildings[skylineBuildings.length - 1];
+            let x = lastBuilding ? lastBuilding.x + lastBuilding.width + Math.floor(Math.random() * 20 + 10) : 0;
+            while (x < canvas.width + maxBuildingWidth) {
+                const width = Math.floor(Math.random() * (maxBuildingWidth - minBuildingWidth + 1)) + minBuildingWidth;
+                const height = Math.floor(Math.random() * (maxBuildingHeight - minBuildingHeight + 1)) + minBuildingHeight;
+                const color = skylineColors[Math.floor(Math.random() * skylineColors.length)];
+                skylineBuildings.push({x, width, height, color});
+                x += width + Math.floor(Math.random() * 20 + 10);
+            }
+        }
+
+        // Initialize planes for easter egg
+        function initPlanes() {
+            planes.length = 0;
+            for (let i = 0; i < planeCount; i++) {
+                const y = Math.random() * 50 + 10; // random height near top (10 to 60 px)
+                const x = Math.random() * canvas.width;
+                planes.push({x, y, width: 20, height: 10, speed: planeSpeed});
+            }
+        }
+
+        // Draw a simple plane as a triangle pointing right
+        function drawPlane(plane) {
+            ctx.fillStyle = '#FFD700'; // gold color for plane
+            ctx.beginPath();
+            ctx.moveTo(plane.x, plane.y + plane.height / 2);
+            ctx.lineTo(plane.x + plane.width, plane.y);
+            ctx.lineTo(plane.x + plane.width, plane.y + plane.height);
+            ctx.closePath();
+            ctx.fill();
+            // Optional: small rectangle as body
+            ctx.fillRect(plane.x + plane.width * 0.3, plane.y + plane.height * 0.3, plane.width * 0.4, plane.height * 0.4);
+        }
+
+        function updatePlanes() {
+            planes.forEach(plane => {
+                plane.x += plane.speed;
+                if (plane.x > canvas.width + plane.width) {
+                    plane.x = -plane.width;
+                    plane.y = Math.random() * 50 + 10;
+                }
+            });
+        }
+
+        function resetGame() {
+            bird.y = 150;
+            bird.velocity = 0;
+            pipes = [];
+            frameCount = 0;
+            score = 0;
+            gameOver = false;
+            gameStarted = true;
+            document.getElementById('score').textContent = "Score: 0";
+            resetSkyline();
+            initPlanes();
+        }
+
+        function drawBird() {
+            ctx.fillStyle = '#FFD300';
+            ctx.beginPath();
+            ctx.ellipse(bird.x + bird.width/2, bird.y + bird.height/2, bird.width/2, bird.height/2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Eye
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(bird.x + bird.width*0.65, bird.y + bird.height*0.4, 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawPipes() {
+            ctx.fillStyle = '#5DBB63';
+            pipes.forEach(pipe => {
+                // Top pipe
+                ctx.fillRect(pipe.x, 0, pipeWidth, pipe.top);
+                // Bottom pipe
+                ctx.fillRect(pipe.x, pipe.top + pipeGap, pipeWidth, canvas.height - pipe.top - pipeGap);
+            });
+        }
+
+        function updatePipes() {
+            if (frameCount % 90 === 0) {
+                const topHeight = Math.floor(Math.random() * (canvas.height - pipeGap - 100)) + 50;
+                pipes.push({x: canvas.width, top: topHeight});
+            }
+            pipes.forEach(pipe => {
+                pipe.x -= pipeSpeed;
+            });
+            // Remove off-screen pipes
+            if (pipes.length && pipes[0].x + pipeWidth < 0) {
+                pipes.shift();
+                if (!gameOver) {
+                    score++;
+                    document.getElementById('score').textContent = "Score: " + score;
+                }
+            }
+        }
+
+        function checkCollision() {
+            // Ground and ceiling
+            if (bird.y + bird.height > canvas.height || bird.y < 0) {
+                gameOver = true;
+            }
+            // Pipes
+            pipes.forEach(pipe => {
+                if (bird.x + bird.width > pipe.x && bird.x < pipe.x + pipeWidth) {
+                    if (bird.y < pipe.top || bird.y + bird.height > pipe.top + pipeGap) {
+                        gameOver = true;
+                    }
+                }
+            });
+        }
+
+        function updateBird() {
+            bird.velocity += bird.gravity;
+            bird.y += bird.velocity;
+        }
+
+        function jump() {
+            if (!gameOver && gameStarted) {
+                bird.velocity = bird.lift;
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawSkyline();
+            // Draw planes behind pipes and bird
+            planes.forEach(drawPlane);
+            drawPipes();
+            drawBird();
+        }
+
+        function gameLoop() {
+            if (!gameStarted) return;
+            frameCount++;
+            updateBird();
+            updatePipes();
+            updateSkyline();
+            updatePlanes();
+            checkCollision();
+            draw();
+            if (gameOver) {
+                ctx.fillStyle = "rgba(0,0,0,0.5)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#fff";
+                ctx.font = "28px Arial";
+                ctx.fillText("Game Over", canvas.width/2 - 70, canvas.height/2 - 20);
+                ctx.font = "20px Arial";
+                ctx.fillText("Score: " + score, canvas.width/2 - 40, canvas.height/2 + 20);
+                gameStarted = false;
+            } else {
+                requestAnimationFrame(gameLoop);
+            }
+        }
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            if (!gameStarted) {
+                resetGame();
+                gameLoop();
+            }
+        });
+
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                jump();
+            }
+        });
+
+        canvas.addEventListener('click', () => {
+            jump();
+        });
+
+        // Initialize skyline and planes on load
+        initSkyline();
+        initPlanes();
+    </script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LLM Interface</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+    /* Animated gradient background */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+        Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      background: linear-gradient(270deg, #5e6be2, #7a8cff, #5e6be2);
+      background-size: 600% 600%;
+      animation: gradientShift 16s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px 60px;
+      overflow-x: hidden;
+      overflow: hidden;
+      color: #222;
+      position: relative;
+    }
+
+    @keyframes gradientShift {
+      0% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    /* Moving blurred background elements */
+    .bg-shape {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+    .bg-shape.shape1 {
+      width: 300px;
+      height: 300px;
+      background: #7a8cff;
+      top: 7%;
+      left: 2%;
+      animation: floatShape1 24s ease-in-out infinite alternate;
+    }
+    .bg-shape.shape2 {
+      width: 400px;
+      height: 400px;
+      background: #5e6be2;
+      bottom: 10%;
+      right: 0%;
+      animation: floatShape2 30s ease-in-out infinite alternate;
+    }
+    @keyframes floatShape1 {
+      0%   { transform: translateY(0px) translateX(0px) scale(1);}
+      40%  { transform: translateY(-30px) translateX(25px) scale(1.05);}
+      80%  { transform: translateY(10px) translateX(-30px) scale(0.97);}
+      100% { transform: translateY(-20px) translateX(10px) scale(1);}
+    }
+    @keyframes floatShape2 {
+      0%   { transform: translateY(0px) translateX(0px) scale(1);}
+      30%  { transform: translateY(-40px) translateX(-20px) scale(1.08);}
+      70%  { transform: translateY(30px) translateX(35px) scale(0.94);}
+      100% { transform: translateY(-10px) translateX(0px) scale(1);}
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+      padding: 32px 36px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      user-select: none;
+    }
+
+    h1 {
+      margin: 0 0 14px 0;
+      font-weight: 600;
+      font-size: 1.5rem;
+      color: #23233c;
+      line-height: 1.3;
+      user-select: text;
+    }
+
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 120px;
+      border-radius: 16px;
+      border: none;
+      padding: 18px 20px;
+      font-size: 1.125rem;
+      font-weight: 400;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(145deg, #f0f3ff, #d6dbff);
+      box-shadow:
+        inset 4px 4px 8px #c0c5ff,
+        inset -4px -4px 8px #ffffff;
+      color: #23233c;
+      resize: vertical;
+      transition: box-shadow 0.3s ease, transform 0.2s ease;
+      outline-offset: 4px;
+      outline-color: #7a8cff;
+    }
+    textarea::placeholder {
+      color: #a0a8d6;
+      font-style: italic;
+      opacity: 1;
+      transition: color 0.3s ease;
+    }
+    textarea:focus {
+      outline-style: solid;
+      box-shadow:
+        inset 6px 6px 10px #a0a8d6,
+        inset -6px -6px 10px #ffffff;
+      transform: scale(1.02);
+      background: linear-gradient(145deg, #e4e9ff, #cbd3ff);
+    }
+
+    .send-btn {
+      align-self: flex-end;
+      background: linear-gradient(90deg, #7a8cff, #5e6be2);
+      border: none;
+      border-radius: 14px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1.125rem;
+      padding: 14px 36px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(94, 107, 226, 0.4);
+      transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+      user-select: none;
+    }
+    .send-btn:hover,
+    .send-btn:focus {
+      background: linear-gradient(90deg, #5e6be2, #7a8cff);
+      box-shadow: 0 12px 28px rgba(94, 107, 226, 0.6);
+      transform: scale(1.07);
+      outline: none;
+    }
+    .send-btn:active {
+      animation: bounce 0.4s;
+      outline: none;
+    }
+
+    @keyframes bounce {
+      0%, 100% {
+        transform: scale(1);
+      }
+      30% {
+        transform: scale(0.9);
+      }
+      50% {
+        transform: scale(1.1);
+      }
+      70% {
+        transform: scale(0.95);
+      }
+    }
+
+    .response-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+      padding: 28px 32px;
+      font-size: 1.125rem;
+      color: #23233c;
+      min-height: 64px;
+      white-space: pre-wrap;
+      user-select: text;
+      line-height: 1.5;
+      word-break: break-word;
+      transition: background 0.3s ease;
+    }
+
+    .btn-home {
+      margin: 0 auto;
+      margin-top: 12px;
+      background: #fff;
+      color: #5e6be2;
+      border: 2px solid #5e6be2;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 12px 36px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(94, 107, 226, 0.3);
+      transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+      user-select: none;
+    }
+    .btn-home:hover,
+    .btn-home:focus {
+      background: #e8eafd;
+      color: #23233c;
+      box-shadow: 0 10px 24px rgba(94, 107, 226, 0.5);
+      outline: none;
+    }
+
+    /* Typing animation styles */
+    .typing {
+      display: inline-block;
+      font-weight: 600;
+      color: #5e6be2;
+    }
+    .typing span {
+      display: inline-block;
+      animation-name: blink;
+      animation-duration: 1.4s;
+      animation-iteration-count: infinite;
+      animation-fill-mode: both;
+      font-size: 1.4em;
+      line-height: 1;
+      margin-right: 2px;
+    }
+    .typing span:nth-child(1) {
+      animation-delay: 0s;
+    }
+    .typing span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .typing span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    @keyframes blink {
+      0%, 20% {
+        opacity: 0.2;
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0.2;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      body {
+        padding: 30px 16px 50px;
+      }
+      .container {
+        padding: 28px 24px 28px;
+        border-radius: 16px;
+      }
+      textarea {
+        min-height: 100px;
+        font-size: 1rem;
+        padding: 14px 16px;
+      }
+      .send-btn {
+        padding: 12px 28px;
+        font-size: 1rem;
+        border-radius: 12px;
+      }
+      .response-card {
+        font-size: 1rem;
+        padding: 20px 24px;
+        border-radius: 16px;
+        min-height: 52px;
+      }
+      .btn-home {
+        padding: 10px 28px;
+        font-size: 0.95rem;
+        border-radius: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-shape shape1"></div>
+  <div class="bg-shape shape2"></div>
+  <main class="container" role="main" aria-label="LLM Chat Interface">
+    <h1>Chat with AI!</h1>
+    <textarea id="prompt" placeholder="Enter your prompt here..." aria-label="Prompt input"></textarea>
+    <button class="send-btn" type="button" onclick="sendPrompt()" aria-label="Send prompt">Send</button>
+    <div id="response" class="response-card" aria-live="polite" aria-atomic="true"></div>
+    <a href="/" class="btn-home" role="button">Return Home</a>
+  </main>
+
+  <script>
+    function startTypingAnimation(element) {
+      const typingSpan = document.createElement('span');
+      typingSpan.className = 'typing';
+      typingSpan.innerHTML = '<span>.</span><span>.</span><span>.</span>';
+      element.appendChild(typingSpan);
+      return typingSpan;
+    }
+
+    async function sendPrompt() {
+      const prompt = document.getElementById('prompt').value.trim();
+      const resDiv = document.getElementById('response');
+      if (!prompt) {
+        resDiv.textContent = "Please enter a prompt.";
+        return;
+      }
+      resDiv.textContent = '';
+      const typingAnimation = startTypingAnimation(resDiv);
+
+      try {
+        const response = await fetch('/llm/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+
+        if (!response.ok) throw new Error(response.statusText);
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let done = false;
+
+        while (!done) {
+          const { value, done: doneReading } = await reader.read();
+          done = doneReading;
+          if (value) {
+            const chunk = decoder.decode(value, { stream: true });
+            // Insert the chunk before the typing animation span
+            resDiv.insertBefore(document.createTextNode(chunk), typingAnimation);
+          }
+        }
+        // Remove typing animation after streaming completes
+        typingAnimation.remove();
+      } catch (err) {
+        typingAnimation.remove();
+        resDiv.textContent = "Error: " + err.message;
+      }
+    }
+  </script>
+
+  {% include 'footer.html' %}
+</body>
+</html>

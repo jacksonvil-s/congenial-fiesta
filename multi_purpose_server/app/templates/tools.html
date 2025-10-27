@@ -1,0 +1,217 @@
+<h2 style="text-align:center; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin-top: 40px; font-weight: 700; color: #222;">Games</h2>
+
+<div style="display: flex; justify-content: center; gap: 24px; margin: 32px 16px; flex-wrap: wrap; max-width: 600px; margin-left: auto; margin-right: auto;">
+  <div class="card-button" onclick="flip()" tabindex="0" role="button" aria-label="Flip Coin" onkeypress="if(event.key==='Enter') flip()">
+    <div class="icon coin-icon" aria-hidden="true">🪙</div>
+    <span>Flip Coin</span>
+  </div>
+  <div class="card-button" onclick="roll()" tabindex="0" role="button" aria-label="Roll Dice" onkeypress="if(event.key==='Enter') roll()">
+    <div class="icon dice-icon" aria-hidden="true">🎲</div>
+    <span>Roll Dice</span>
+  </div>
+</div>
+
+<div 
+  id="result-card" 
+  style="max-width: 420px; margin: 0 auto 48px auto; padding: 24px 32px; border-radius: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.12); background: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 20px; color: #222; transition: box-shadow 0.3s ease, transform 0.3s ease;">
+  <div id="result-text" style="flex: 1; display: flex; align-items: center; justify-content: center; width: 100%;">Result will appear here</div>
+  <div id="progress-bar-container" style="width: 100%; height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; overflow: hidden; margin-top: 12px; display: none;">
+    <div id="progress-bar" style="height: 100%; width: 0%; background: #fff; border-radius: 3px; transition: width 0.5s linear;"></div>
+  </div>
+</div>
+
+<div style="display: flex; justify-content: center; margin-bottom: 56px;">
+  <button 
+    type="button" 
+    onclick="window.location.href='/'" 
+    class="return-home-button" 
+    aria-label="Return Home">
+    ← Return Home
+  </button>
+</div>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;700&display=swap');
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #8090ea 0%, #38e34a 100%);
+    color: #222;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .card-button {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    cursor: pointer;
+    padding: 18px 36px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    user-select: none;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+    min-width: 140px;
+    justify-content: center;
+  }
+  .card-button:focus {
+    outline: 3px solid #764ba2;
+    outline-offset: 4px;
+  }
+  .card-button:hover {
+    box-shadow: 0 12px 28px rgba(118, 75, 162, 0.4);
+    animation: bounce 0.4s ease;
+    transform: translateY(-6px);
+  }
+
+  .icon {
+    font-size: 28px;
+    line-height: 1;
+  }
+  .coin-icon {
+    color: #4CAF50;
+  }
+  .dice-icon {
+    color: #2196F3;
+  }
+
+  #result-card.in-progress {
+    animation: pulse 1.2s infinite;
+    box-shadow: 0 8px 28px rgba(102, 126, 234, 0.5);
+    transform: translateY(-4px);
+  }
+
+  .return-home-button {
+    background: #555;
+    border: none;
+    border-radius: 20px;
+    color: #fff;
+    font-size: 18px;
+    padding: 14px 42px;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  .return-home-button:hover,
+  .return-home-button:focus {
+    background-color: #333;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+    transform: translateY(-4px);
+    outline: none;
+  }
+
+  @keyframes pulse {
+    0%, 100% {
+      background-color: #fff;
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    50% {
+      background-color: #e0f0ff;
+      box-shadow: 0 12px 28px rgba(102, 126, 234, 0.7);
+    }
+  }
+
+  @keyframes bounce {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .card-button {
+      width: 100%;
+      justify-content: center;
+      padding: 16px 24px;
+      font-size: 16px;
+    }
+    #result-card {
+      max-width: 90vw;
+      font-size: 18px;
+      padding: 20px 24px;
+    }
+    .return-home-button {
+      width: 90vw;
+      padding: 14px 0;
+      font-size: 16px;
+    }
+  }
+</style>
+
+{% include 'footer.html' %}
+
+<script>
+async function flip() {
+  const card = document.getElementById('result-card');
+  const resultText = document.getElementById('result-text');
+  const progressBarContainer = document.getElementById('progress-bar-container');
+  const progressBar = document.getElementById('progress-bar');
+
+  resultText.textContent = "Flipping...";
+  progressBar.style.background = '#4CAF50'; // Green for Flip Coin
+  progressBar.style.width = '0%';
+  progressBarContainer.style.display = 'block';
+  card.classList.add('in-progress');
+
+  await new Promise(async (resolve) => {
+    progressBar.style.transition = 'none';
+    progressBar.style.width = '0%';
+    // Force reflow
+    void progressBar.offsetWidth;
+    progressBar.style.transition = 'width 500ms linear';
+    progressBar.style.width = '100%';
+
+    setTimeout(async () => {
+      const res = await fetch('/tools/flip');
+      const data = await res.json();
+
+      progressBarContainer.style.display = 'none';
+      card.classList.remove('in-progress');
+      resultText.textContent = data.result;
+      resolve();
+    }, 500);
+  });
+}
+async function roll() {
+  const card = document.getElementById('result-card');
+  const resultText = document.getElementById('result-text');
+  const progressBarContainer = document.getElementById('progress-bar-container');
+  const progressBar = document.getElementById('progress-bar');
+
+  resultText.textContent = "Rolling...";
+  progressBar.style.background = '#2196F3'; // Blue for Roll Dice
+  progressBar.style.width = '0%';
+  progressBarContainer.style.display = 'block';
+  card.classList.add('in-progress');
+
+  await new Promise(async (resolve) => {
+    progressBar.style.transition = 'none';
+    progressBar.style.width = '0%';
+    // Force reflow
+    void progressBar.offsetWidth;
+    progressBar.style.transition = 'width 500ms linear';
+    progressBar.style.width = '100%';
+
+    setTimeout(async () => {
+      const res = await fetch('/tools/roll');
+      const data = await res.json();
+
+      progressBarContainer.style.display = 'none';
+      card.classList.remove('in-progress');
+      resultText.textContent = data.result;
+      resolve();
+    }, 500);
+  });
+}
+</script>

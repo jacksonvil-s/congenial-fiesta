@@ -1,0 +1,94 @@
+/* Floating shapes */
+.floating-shape {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.6;
+  animation: float 6s ease-in-out infinite;
+}
+.floating-shape.shape1 {
+  width: 100px;
+  height: 100px;
+  background-color: #ff6b6b;
+  top: 20px;
+  left: 20px;
+  animation-delay: 0s;
+}
+.floating-shape.shape2 {
+  width: 80px;
+  height: 80px;
+  background-color: #feca57;
+  top: 100px;
+  right: 30px;
+  animation-delay: 2s;
+}
+.floating-shape.shape3 {
+  width: 120px;
+  height: 120px;
+  background-color: #48dbfb;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation-delay: 4s;
+}
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+/* Headings */
+h1, h2, h3 {
+  font-family: 'Arial Black', Gadget, sans-serif;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+/* Card buttons */
+.card button {
+  background-color: #1dd1a1;
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+.card button:hover {
+  background-color: #10ac84;
+}
+
+/* Icons */
+.icon {
+  width: 24px;
+  height: 24px;
+  fill: #576574;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .floating-shape.shape1 {
+    width: 60px;
+    height: 60px;
+    top: 10px;
+    left: 10px;
+  }
+  .floating-shape.shape2 {
+    width: 50px;
+    height: 50px;
+    top: 60px;
+    right: 15px;
+  }
+  .floating-shape.shape3 {
+    width: 80px;
+    height: 80px;
+    bottom: 20px;
+  }
+  .card button {
+    padding: 8px 16px;
+  }
+}
